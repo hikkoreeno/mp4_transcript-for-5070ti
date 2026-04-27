@@ -1,0 +1,3 @@
+@echo off
+cd /d "c:\Users\hikko\OneDrive\ドキュメント\Antigravity ファイル\mp4script"
+start start_here.bat

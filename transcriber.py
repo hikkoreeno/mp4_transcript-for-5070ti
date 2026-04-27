@@ -53,7 +53,14 @@ class Transcriber:
                 progress_callback("Transcribing... (this may take a while)", 0.3)
             
             print(f"Starting transcription with language='ja'...")
-            segments, info = self.model.transcribe(wav_path, beam_size=5, language="ja")
+            # RTX 5070 Ti向けの高速化設定 (探索範囲を絞り、無音区間をスキップ)
+            segments, info = self.model.transcribe(
+                wav_path, 
+                beam_size=1, 
+                language="ja",
+                vad_filter=True,
+                vad_parameters=dict(min_silence_duration_ms=500)
+            )
             
             # Estimate total duration for progress
             total_duration = info.duration

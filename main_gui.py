@@ -2,7 +2,22 @@ import customtkinter as ctk
 from tkinter import filedialog, messagebox
 import threading
 import os
+import socket
+import sys
 from transcriber import Transcriber
+
+# Single instance lock using socket
+# This ensures that only one instance of the app can run at a time.
+lock_socket = None
+
+def create_lock():
+    global lock_socket
+    try:
+        lock_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        lock_socket.bind(('127.0.0.1', 47201)) # Unique port for this app
+    except socket.error:
+        return False
+    return True
 
 # Set appearance
 ctk.set_appearance_mode("Dark")
@@ -117,5 +132,21 @@ class App(ctk.CTk):
             self.update_progress("Ready", 0)
 
 if __name__ == "__main__":
-    app = App()
-    app.mainloop()
+    print("Main GUI initializing...")
+    try:
+        if not create_lock():
+            print("ERROR: Lock creation failed (app already running).")
+            root = ctk.CTk()
+            root.withdraw()
+            messagebox.showwarning("Warning", "The application is already running.\nPlease check the background processes or taskbar.")
+            sys.exit(0)
+        
+        print("Starting App mainloop...")
+        app = App()
+        app.mainloop()
+        print("App mainloop exited normally.")
+    except Exception as e:
+        print(f"CRITICAL ERROR: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        input("Press Enter to close...")
